@@ -101,7 +101,11 @@ def obtener_contexto_inicio():
     cursor.execute("SELECT COUNT(*) FROM registros")
     total_registros = cursor.fetchone()[0]
 
-    cursor.execute("SELECT COALESCE(SUM(quintales_bascula), 0) FROM registros")
+    cursor.execute("""
+        SELECT COALESCE(SUM(quintales_bascula), 0)
+        FROM registros
+        WHERE LOWER(TRIM(COALESCE(tipo_movimiento, ''))) != 'traslado'
+    """)
     total_quintales = round(float(cursor.fetchone()[0]), 2)
 
     cursor.execute("SELECT COUNT(DISTINCT productor) FROM registros")
@@ -456,7 +460,19 @@ def registros():
         parametros.extend([fecha, f"%{fecha}%"])
 
     cursor.execute(
-        f"SELECT COUNT(*), COALESCE(SUM(quintales_bascula), 0) FROM registros {where_sql}",
+        f"""
+        SELECT
+            COUNT(*),
+            COALESCE(SUM(
+                CASE
+                    WHEN LOWER(TRIM(COALESCE(tipo_movimiento, ''))) != 'traslado'
+                    THEN quintales_bascula
+                    ELSE 0
+                END
+            ), 0)
+        FROM registros
+        {where_sql}
+        """,
         parametros
     )
     resumen = cursor.fetchone()
