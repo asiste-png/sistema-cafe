@@ -156,8 +156,8 @@
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label class="form-label fw-bold">Quintales Báscula (Automático)</label>
-                        <input type="number" step="any" class="form-control bg-light fw-bold text-success" name="quintales_bascula" id="quintales_bascula" readonly>
+                        <label class="form-label fw-bold">Quintales Báscula (Auto o Manual)</label>
+                        <input type="number" step="any" class="form-control fw-bold text-success" name="quintales_bascula" id="quintales_bascula" placeholder="Automático o digite manual">
                     </div>
 
                     <div class="col-md-12 mb-4">
@@ -188,8 +188,8 @@
             const rawInicial = inicialEl.value.trim();
             const rawFinal = finalEl.value.trim();
 
+            // Si ambos pesos están vacíos, permite escribir los quintales manualmente
             if (rawInicial === "" && rawFinal === "") {
-                quintalesEl.value = "";
                 return;
             }
 
