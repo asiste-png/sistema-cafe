@@ -90,10 +90,8 @@ def a_float(valor):
 
 
 def calcular_quintales_bascula(pesado_inicial, pesado_final):
-    # Si el pesado ya viene en quintales:
-    return round(abs(pesado_final - pesado_inicial), 2)
-    # Si tu báscula está en libras y 1 quintal = 100 lb, usa:
-    # return round(abs(pesado_final - pesado_inicial) / 100.0, 2)
+    # Diferencia en libras dividida entre 100 para obtener quintales:
+    return round(abs(pesado_final - pesado_inicial) / 100.0, 2)
 
 
 def obtener_contexto_inicio():
