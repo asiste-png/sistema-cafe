@@ -205,9 +205,17 @@ def inicio():
             finca = request.form.get("finca", "").strip()
             tipo_cafe = request.form.get("tipo_cafe", "").strip()
             tipo_movimiento = request.form.get("tipo_movimiento", "").strip()
-            pesado_inicial = a_float(request.form.get("pesado_inicial"))
-            pesado_final = a_float(request.form.get("pesado_final"))
-            quintales_bascula = calcular_quintales_bascula(pesado_inicial, pesado_final)
+
+            raw_inicial = (request.form.get("pesado_inicial") or "").strip()
+            raw_final = (request.form.get("pesado_final") or "").strip()
+            pesado_inicial = a_float(raw_inicial)
+            pesado_final = a_float(raw_final)
+
+            if raw_inicial != "" and raw_final != "":
+                quintales_bascula = calcular_quintales_bascula(pesado_inicial, pesado_final)
+            else:
+                quintales_bascula = round(a_float(request.form.get("quintales_bascula")), 2)
+
             fecha_ticket = request.form.get("fecha_ticket", "").strip()
             finca_ticket = request.form.get("finca_ticket", "").strip()
             fecha_registro = datetime.now().strftime("%d/%m/%Y %H:%M")
@@ -326,9 +334,16 @@ def editar(id):
         finca_ticket = request.form.get("finca_ticket", "")
         tipo_movimiento = request.form.get("tipo_movimiento", "")
         estado_pago = request.form.get("estado_pago", "No pagado")
-        pesado_inicial_edit = a_float(request.form["pesado_inicial"])
-        pesado_final_edit = a_float(request.form["pesado_final"])
-        quintales_edit = calcular_quintales_bascula(pesado_inicial_edit, pesado_final_edit)
+
+        raw_inicial_edit = (request.form.get("pesado_inicial") or "").strip()
+        raw_final_edit = (request.form.get("pesado_final") or "").strip()
+        pesado_inicial_edit = a_float(raw_inicial_edit)
+        pesado_final_edit = a_float(raw_final_edit)
+
+        if raw_inicial_edit != "" and raw_final_edit != "":
+            quintales_edit = calcular_quintales_bascula(pesado_inicial_edit, pesado_final_edit)
+        else:
+            quintales_edit = round(a_float(request.form.get("quintales_bascula")), 2)
 
         cursor.execute("""
         UPDATE registros
