@@ -89,6 +89,69 @@ def a_float(valor):
         return 0.0
 
 
+def calcular_quintales_bascula(pesado_inicial, pesado_final):
+    # Si el pesado ya viene en quintales:
+    return round(abs(pesado_final - pesado_inicial), 2)
+    # Si tu báscula está en libras y 1 quintal = 100 lb, usa:
+    # return round(abs(pesado_final - pesado_inicial) / 100.0, 2)
+
+
+def obtener_contexto_inicio():
+    conexion = get_db_connection()
+    cursor = conexion.cursor()
+
+    cursor.execute("SELECT COUNT(*) FROM registros")
+    total_registros = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COALESCE(SUM(quintales_bascula), 0) FROM registros")
+    total_quintales = round(float(cursor.fetchone()[0]), 2)
+
+    cursor.execute("SELECT COUNT(DISTINCT productor) FROM registros")
+    total_productores = cursor.fetchone()[0]
+
+    cursor.execute("SELECT DISTINCT finca FROM registros WHERE finca IS NOT NULL AND finca != '' ORDER BY finca")
+    fincas_existentes = [fila[0] for fila in cursor.fetchall()]
+
+    cursor.close()
+    conexion.close()
+
+    return {
+        "total_registros": total_registros,
+        "total_quintales": total_quintales,
+        "total_productores": total_productores,
+        "fincas_existentes": fincas_existentes
+    }
+
+
+@app.route("/api/verificar_ticket")
+def verificar_ticket():
+    if "usuario" not in session:
+        return {"duplicado": False}
+
+    numero = request.args.get("numero", "").strip()
+    if not numero:
+        return {"duplicado": False}
+
+    conexion = get_db_connection()
+    cursor = conexion.cursor()
+    cursor.execute(
+        "SELECT id, productor, fecha_ticket FROM registros WHERE LOWER(TRIM(COALESCE(numero, ''))) = LOWER(%s) LIMIT 1",
+        (numero,)
+    )
+    existente = cursor.fetchone()
+    cursor.close()
+    conexion.close()
+
+    if existente:
+        return {
+            "duplicado": True,
+            "productor": existente[1] or "",
+            "fecha_ticket": existente[2] or ""
+        }
+
+    return {"duplicado": False}
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -134,19 +197,39 @@ def inicio():
 
     if request.method == "POST":
         try:
-            numero = request.form.get("numero", "")
-            productor = request.form.get("productor", "")
-            numero_comercial = request.form.get("numero_comercial", "")
-            finca = request.form.get("finca", "")
-            tipo_cafe = request.form.get("tipo_cafe", "")
-            tipo_movimiento = request.form.get("tipo_movimiento", "")
+            numero = request.form.get("numero", "").strip()
+            productor = request.form.get("productor", "").strip()
+            numero_comercial = request.form.get("numero_comercial", "").strip()
+            finca = request.form.get("finca", "").strip()
+            tipo_cafe = request.form.get("tipo_cafe", "").strip()
+            tipo_movimiento = request.form.get("tipo_movimiento", "").strip()
             pesado_inicial = a_float(request.form.get("pesado_inicial"))
             pesado_final = a_float(request.form.get("pesado_final"))
-            quintales_bascula = a_float(request.form.get("quintales_bascula"))
-            fecha_ticket = request.form.get("fecha_ticket", "")
-            finca_ticket = request.form.get("finca_ticket", "")
+            quintales_bascula = calcular_quintales_bascula(pesado_inicial, pesado_final)
+            fecha_ticket = request.form.get("fecha_ticket", "").strip()
+            finca_ticket = request.form.get("finca_ticket", "").strip()
             fecha_registro = datetime.now().strftime("%d/%m/%Y %H:%M")
             usuario_actual = session.get("usuario", "Desconocido")
+
+            if numero:
+                conexion_dup = get_db_connection()
+                cursor_dup = conexion_dup.cursor()
+                cursor_dup.execute(
+                    "SELECT id, productor, fecha_ticket FROM registros WHERE LOWER(TRIM(COALESCE(numero, ''))) = LOWER(%s) LIMIT 1",
+                    (numero,)
+                )
+                dup = cursor_dup.fetchone()
+                cursor_dup.close()
+                conexion_dup.close()
+
+                if dup:
+                    ctx = obtener_contexto_inicio()
+                    detalle = f" (Productor: {dup[1]}{', Fecha: ' + dup[2] if dup[2] else ''})" if dup[1] else ""
+                    return render_template(
+                        "index.html",
+                        **ctx,
+                        error_duplicado=f"El ticket No. '{numero}' ya está registrado{detalle}."
+                    )
 
             nombre_imagen = ""
             if "imagen" in request.files:
@@ -214,31 +297,8 @@ VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
         except Exception as e:
             return f"<h3>Error exacto al guardar:</h3><pre>{e}</pre>"
 
-    conexion = get_db_connection()
-    cursor = conexion.cursor()
-
-    cursor.execute("SELECT COUNT(*) FROM registros")
-    total_registros = cursor.fetchone()[0]
-
-    cursor.execute("SELECT COALESCE(SUM(quintales_bascula), 0) FROM registros")
-    total_quintales = round(float(cursor.fetchone()[0]), 2)
-
-    cursor.execute("SELECT COUNT(DISTINCT productor) FROM registros")
-    total_productores = cursor.fetchone()[0]
-
-    cursor.execute("SELECT DISTINCT finca FROM registros WHERE finca IS NOT NULL AND finca != '' ORDER BY finca")
-    fincas_existentes = [fila[0] for fila in cursor.fetchall()]
-
-    cursor.close()
-    conexion.close()
-
-    return render_template(
-        "index.html",
-        total_registros=total_registros,
-        total_quintales=total_quintales,
-        total_productores=total_productores,
-        fincas_existentes=fincas_existentes
-    )
+    ctx = obtener_contexto_inicio()
+    return render_template("index.html", **ctx)
 
 
 # MOSTRAR IMÁGENES DESDE SUPABASE STORAGE
@@ -264,6 +324,9 @@ def editar(id):
         finca_ticket = request.form.get("finca_ticket", "")
         tipo_movimiento = request.form.get("tipo_movimiento", "")
         estado_pago = request.form.get("estado_pago", "No pagado")
+        pesado_inicial_edit = a_float(request.form["pesado_inicial"])
+        pesado_final_edit = a_float(request.form["pesado_final"])
+        quintales_edit = calcular_quintales_bascula(pesado_inicial_edit, pesado_final_edit)
 
         cursor.execute("""
         UPDATE registros
@@ -292,9 +355,9 @@ def editar(id):
             request.form["tipo_cafe"],
             tipo_movimiento,
             estado_pago,
-            a_float(request.form["pesado_inicial"]),
-            a_float(request.form["pesado_final"]),
-            a_float(request.form["quintales_bascula"]),
+            pesado_inicial_edit,
+            pesado_final_edit,
+            quintales_edit,
             request.form.get("fecha_ticket", ""),
             usuario_actual,
             fecha_mod,

@@ -84,11 +84,20 @@
             </div>
             {% endif %}
 
+            {% if error_duplicado %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                ⚠️ <strong>¡Ticket duplicado!</strong> {{ error_duplicado }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+
+            <div id="alerta-ticket-duplicado" class="alert alert-warning d-none" role="alert"></div>
+
             <form method="POST" enctype="multipart/form-data">
                 <div class="row">
                     <div class="col-md-4 mb-3">
                         <label class="form-label fw-bold">No. de Ticket *</label>
-                        <input type="text" class="form-control" name="numero" required>
+                        <input type="text" class="form-control" name="numero" id="numero" required>
                     </div>
 
                     <div class="col-md-4 mb-3">
@@ -174,31 +183,69 @@
     const finalEl = document.getElementById("pesado_final");
     const quintalesEl = document.getElementById("quintales_bascula");
 
-    if (!inicialEl || !finalEl || !quintalesEl) return;
+    if (inicialEl && finalEl && quintalesEl) {
+        function calcularQuintales() {
+            const rawInicial = inicialEl.value.trim();
+            const rawFinal = finalEl.value.trim();
 
-    function calcularQuintales() {
-        const rawInicial = inicialEl.value.trim();
-        const rawFinal = finalEl.value.trim();
+            if (rawInicial === "" && rawFinal === "") {
+                quintalesEl.value = "";
+                return;
+            }
 
-        if (rawInicial === "" && rawFinal === "") {
-            quintalesEl.value = "";
-            return;
+            const inicial = parseFloat(rawInicial) || 0;
+            const finalPeso = parseFloat(rawFinal) || 0;
+
+            // Diferencia en quintales:
+            let total = Math.abs(finalPeso - inicial);
+
+            // Si tu báscula registra en libras y 1 quintal = 100 lb, descomenta esta línea:
+            // total = total / 100;
+
+            quintalesEl.value = total.toFixed(2);
         }
 
-        const inicial = parseFloat(rawInicial) || 0;
-        const finalPeso = parseFloat(rawFinal) || 0;
-
-        // Diferencia en quintales:
-        let total = Math.abs(finalPeso - inicial);
-
-        // Si tu báscula registra en libras y 1 quintal = 100 lb, descomenta esta línea:
-        // total = total / 100;
-
-        quintalesEl.value = total.toFixed(2);
+        inicialEl.addEventListener("input", calcularQuintales);
+        finalEl.addEventListener("input", calcularQuintales);
     }
 
-    inicialEl.addEventListener("input", calcularQuintales);
-    finalEl.addEventListener("input", calcularQuintales);
+    const ticketEl = document.getElementById("numero");
+    const alertaEl = document.getElementById("alerta-ticket-duplicado");
+    if (ticketEl && alertaEl) {
+        let temporizador = null;
+
+        async function revisarTicket() {
+            const valor = ticketEl.value.trim();
+            if (!valor) {
+                alertaEl.classList.add("d-none");
+                alertaEl.textContent = "";
+                return;
+            }
+
+            try {
+                const resp = await fetch(`/api/verificar_ticket?numero=${encodeURIComponent(valor)}`);
+                if (!resp.ok) return;
+                const data = await resp.json();
+
+                if (data.duplicado) {
+                    const detalle = data.productor ? ` (Productor: ${data.productor}${data.fecha_ticket ? ", Fecha: " + data.fecha_ticket : ""})` : "";
+                    alertaEl.innerHTML = `⚠️ <strong>Atención:</strong> El ticket <strong>${valor}</strong> ya existe en el sistema${detalle}.`;
+                    alertaEl.classList.remove("d-none");
+                } else {
+                    alertaEl.classList.add("d-none");
+                    alertaEl.textContent = "";
+                }
+            } catch (err) {
+                // La validación del servidor al guardar también evita duplicados
+            }
+        }
+
+        ticketEl.addEventListener("input", function () {
+            clearTimeout(temporizador);
+            temporizador = setTimeout(revisarTicket, 300);
+        });
+        ticketEl.addEventListener("blur", revisarTicket);
+    }
 })();
 </script>
 </body>
