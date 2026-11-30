@@ -196,11 +196,8 @@
             const inicial = parseFloat(rawInicial) || 0;
             const finalPeso = parseFloat(rawFinal) || 0;
 
-            // Diferencia en quintales:
-            let total = Math.abs(finalPeso - inicial);
-
-            // Si tu báscula registra en libras y 1 quintal = 100 lb, descomenta esta línea:
-            // total = total / 100;
+            // Diferencia en libras dividida entre 100 para obtener quintales:
+            const total = Math.abs(finalPeso - inicial) / 100;
 
             quintalesEl.value = total.toFixed(2);
         }
