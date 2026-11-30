@@ -145,15 +145,16 @@
                         <td>{{ registro[15] or '' }}</td>
                         <td>{{ registro[5] }}</td>
                         <td>
-                            {% set mov = registro[16] if registro|length > 16 else '' %}
-                            {% if mov == 'Compra' %}
-                                <span class="badge bg-success">{{ mov }}</span>
-                            {% elif mov == 'Cosecha' %}
-                                <span class="badge bg-warning text-dark">{{ mov }}</span>
-                            {% elif mov == 'Traslado' %}
-                                <span class="badge bg-primary">{{ mov }}</span>
+                            {% set mov_raw = registro[16] if registro|length > 16 else '' %}
+                            {% set mov = (mov_raw or '')|lower|trim %}
+                            {% if mov == 'compra' %}
+                                <span class="badge bg-success">{{ mov_raw }}</span>
+                            {% elif mov == 'cosecha' %}
+                                <span class="badge bg-warning text-dark">{{ mov_raw }}</span>
+                            {% elif mov == 'traslado' %}
+                                <span class="badge bg-primary">{{ mov_raw }}</span>
                             {% else %}
-                                <span class="text-muted small">{{ mov or '-' }}</span>
+                                <span class="text-muted small">{{ mov_raw or '-' }}</span>
                             {% endif %}
                         </td>
                         <td class="fw-bold text-success">{{ registro[8] }}</td>
@@ -179,11 +180,16 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% set pago = registro[17] if registro|length > 17 else 'No pagado' %}
-                            {% if pago == 'Pagado' %}
-                                <span class="badge bg-success">Pagado</span>
+                            {% set mov_pago = (registro[16] or '')|lower|trim if registro|length > 16 else '' %}
+                            {% if mov_pago == 'compra' %}
+                                {% set pago = registro[17] if registro|length > 17 and registro[17] else 'No pagado' %}
+                                {% if pago == 'Pagado' %}
+                                    <span class="badge bg-success">Pagado</span>
+                                {% else %}
+                                    <span class="badge bg-danger">No pagado</span>
+                                {% endif %}
                             {% else %}
-                                <span class="badge bg-danger">No pagado</span>
+                                <span class="text-muted small">-</span>
                             {% endif %}
                         </td>
                         <td>
