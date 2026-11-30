@@ -403,6 +403,22 @@ def registros():
     total_quintales = round(float(resumen[1] or 0), 2)
     total_paginas = max(1, (total_registros + por_pagina - 1) // por_pagina)
 
+    cursor.execute(
+        f"""
+        SELECT
+            COALESCE(SUM(CASE WHEN LOWER(TRIM(COALESCE(tipo_movimiento, ''))) = 'compra' THEN quintales_bascula ELSE 0 END), 0),
+            COALESCE(SUM(CASE WHEN LOWER(TRIM(COALESCE(tipo_movimiento, ''))) = 'cosecha' THEN quintales_bascula ELSE 0 END), 0),
+            COALESCE(SUM(CASE WHEN LOWER(TRIM(COALESCE(tipo_movimiento, ''))) = 'traslado' THEN quintales_bascula ELSE 0 END), 0)
+        FROM registros
+        {where_sql}
+        """,
+        parametros
+    )
+    totales_mov = cursor.fetchone()
+    total_compra = round(float(totales_mov[0] or 0), 2)
+    total_cosecha = round(float(totales_mov[1] or 0), 2)
+    total_traslado = round(float(totales_mov[2] or 0), 2)
+
     if pagina > total_paginas:
         pagina = total_paginas
         offset = (pagina - 1) * por_pagina
@@ -430,6 +446,9 @@ def registros():
         "registros.html",
         datos=datos,
         total_quintales=total_quintales,
+        total_compra=total_compra,
+        total_cosecha=total_cosecha,
+        total_traslado=total_traslado,
         total_registros=total_registros,
         pagina=pagina,
         total_paginas=total_paginas,
