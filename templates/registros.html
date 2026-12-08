@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Listado de Registros</title>
+    <title>Registros - Sistema de Gestión de Café</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
@@ -12,94 +12,110 @@
     <div class="container-fluid px-4">
         <div class="d-flex align-items-center">
             <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo" width="45" height="45" class="rounded me-2">
-            <span class="navbar-brand mb-0 h1">Registros de Café</span>
+            <span class="navbar-brand mb-0 h1">Comercial El Mirador, S.A.</span>
         </div>
-        <div class="d-flex align-items-center gap-2">
-                <span class="text-white me-2">👤 {{ session.get('usuario') }}</span>
-                {% if session.get('rol') in ['admin', 'admi', 'administrador'] %}
-                    <a href="/usuarios" class="btn btn-warning btn-sm fw-bold">👥 Usuarios</a>
-                {% endif %}
-                <a href="/" class="btn btn-light btn-sm fw-bold text-success">➕ Nuevo Registro</a>
-                <a href="/exportar_excel" class="btn btn-primary btn-sm">📊 Exportar Excel</a>
-                <a href="/logout" class="btn btn-danger btn-sm">🚪 Salir</a>
-            </div>
+        <div class="d-flex align-items-center text-white">
+            <span class="me-3">👤 Usuario: <strong>{{ session.get('usuario') }}</strong></span>
+            <a href="/logout" class="btn btn-danger btn-sm">🚪 Salir</a>
+        </div>
     </div>
 </nav>
 
 <div class="container-fluid px-4">
 
-    <!-- Filtros de Búsqueda -->
+    <!-- Barra de navegación rápida -->
     <div class="card shadow-sm mb-4">
-        <div class="card-header bg-success text-white fw-bold">
-            🔍 Filtros de Búsqueda
+        <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h4 class="text-success mb-0">📋 Registros de Tickets</h4>
+                <small class="text-muted">Consulta, filtra por rango de fechas y administra registros</small>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/" class="btn btn-success">➕ Nuevo Registro</a>
+                <a href="/registros" class="btn btn-secondary">📋 Registros</a>
+                {% if session.get('rol') in ('admin', 'admi', 'administrador') %}
+                <a href="/usuarios" class="btn btn-info text-white">👥 Usuarios</a>
+                {% endif %}
+                <a href="/exportar_excel" class="btn btn-primary">📊 Excel</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros de Búsqueda -->
+    <div class="card shadow-sm mb-4 border-success">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">🔍 Filtros de Búsqueda</h5>
         </div>
         <div class="card-body">
-            <form method="GET" class="row g-3 align-items-end">
+            <form method="GET" action="{{ url_for('registros') }}" class="row g-3 align-items-end">
                 <div class="col-md-2">
-                    <label class="form-label">🎫 No. Ticket</label>
-                    <input type="text" name="ticket" class="form-control" placeholder="Buscar ticket" value="{{ request.args.get('ticket', '') }}">
-                </div>
-
-                <div class="col-md-3">
-                    <label class="form-label">👨‍🌾 Productor</label>
-                    <input type="text" name="productor" class="form-control" placeholder="Buscar productor" value="{{ request.args.get('productor', '') }}">
-                </div>
-
-                <div class="col-md-3">
-                    <label class="form-label">🌱 Finca</label>
-                    <input type="text" name="finca" class="form-control" placeholder="Buscar finca" value="{{ request.args.get('finca', '') }}">
+                    <label class="form-label fw-bold">🎟️ No. Ticket</label>
+                    <input type="text" class="form-control" name="ticket" value="{{ ticket or '' }}" placeholder="Buscar ticket">
                 </div>
 
                 <div class="col-md-2">
-                    <label class="form-label">📅 Fecha Ticket</label>
-                    <input type="date" name="fecha" class="form-control" value="{{ request.args.get('fecha', '') }}">
+                    <label class="form-label fw-bold">👨‍🌾 Productor</label>
+                    <input type="text" class="form-control" name="productor" value="{{ productor or '' }}" placeholder="Buscar productor">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">🌱 Finca</label>
+                    <input type="text" class="form-control" name="finca" value="{{ finca or '' }}" placeholder="Buscar finca">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">📅 Fecha Desde</label>
+                    <input type="date" class="form-control" name="fecha_desde" value="{{ fecha_desde or '' }}">
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-bold">📅 Fecha Hasta</label>
+                    <input type="date" class="form-control" name="fecha_hasta" value="{{ fecha_hasta or '' }}">
                 </div>
 
                 <div class="col-md-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary w-100">🔍 Buscar</button>
-                    <a href="/registros" class="btn btn-secondary">❌</a>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">🔍 Buscar</button>
+                    <a href="{{ url_for('registros') }}" class="btn btn-secondary fw-bold" title="Limpiar filtros">✖</a>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Cuadros de Totales -->
-    <div class="row g-3 mb-3">
-        <div class="col-6 col-lg-3">
-            <div class="card border-dark shadow-sm h-100">
-                <div class="card-body py-3">
+    <!-- Tarjetas de Totales -->
+    <div class="row mb-4 g-3">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-dark h-100">
+                <div class="card-body">
                     <div class="text-muted small fw-bold">⚖️ Total</div>
-                    <div class="fs-4 fw-bold text-dark">{{ "%.2f"|format(total_quintales or 0) }} qq</div>
-                    <div class="small text-muted">
-                        Mostrados: {{ datos|length }}{% if total_registros is defined %} / {{ total_registros }}{% endif %}
-                    </div>
+                    <h3 class="mt-1 mb-1">{{ "%.2f"|format(total_quintales or 0) }} qq</h3>
+                    <small class="text-muted">Mostrados: {{ datos|length }} / {{ total_registros }}</small>
                 </div>
             </div>
         </div>
 
-        <div class="col-6 col-lg-3">
-            <div class="card border-success shadow-sm h-100">
-                <div class="card-body py-3">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-body">
                     <div class="text-success small fw-bold">🟢 Total Compra</div>
-                    <div class="fs-4 fw-bold text-success">{{ "%.2f"|format(total_compra or 0) }} qq</div>
+                    <h3 class="text-success mt-1 mb-0">{{ "%.2f"|format(total_compra or 0) }} qq</h3>
                 </div>
             </div>
         </div>
 
-        <div class="col-6 col-lg-3">
-            <div class="card border-warning shadow-sm h-100">
-                <div class="card-body py-3">
-                    <div class="text-warning-emphasis small fw-bold">🟡 Total Cosecha</div>
-                    <div class="fs-4 fw-bold text-warning-emphasis">{{ "%.2f"|format(total_cosecha or 0) }} qq</div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-warning h-100">
+                <div class="card-body">
+                    <div class="text-warning small fw-bold">🟡 Total Cosecha</div>
+                    <h3 class="text-warning mt-1 mb-0">{{ "%.2f"|format(total_cosecha or 0) }} qq</h3>
                 </div>
             </div>
         </div>
 
-        <div class="col-6 col-lg-3">
-            <div class="card border-primary shadow-sm h-100">
-                <div class="card-body py-3">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-primary h-100">
+                <div class="card-body">
                     <div class="text-primary small fw-bold">🔵 Total Traslado</div>
-                    <div class="fs-4 fw-bold text-primary">{{ "%.2f"|format(total_traslado or 0) }} qq</div>
+                    <h3 class="text-primary mt-1 mb-0">{{ "%.2f"|format(total_traslado or 0) }} qq</h3>
                 </div>
             </div>
         </div>
@@ -107,124 +123,137 @@
 
     <!-- Tabla de Registros -->
     <div class="card shadow-sm mb-4">
-        <div class="table-responsive">
-            <table class="table table-striped table-hover table-bordered align-middle mb-0 text-nowrap">
-                <thead class="table-dark">
-                    <tr>
-                        <th>ID</th>
-                        <th>No. Ticket</th>
-                        <th>Fecha Ticket</th>
-                        <th>Productor</th>
-                        <th>Finca</th>
-                        <th>Finca del Ticket</th>
-                        <th>Tipo Café</th>
-                        <th>Movimiento</th>
-                        <th>Quintales</th>
-                        <th>Imagen</th>
-                        <th>Fecha Ingreso</th>
-                        <th>Ingresado por</th>
-                        <th>Última Modificación</th>
-                        <th>Estado Pago</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for registro in datos %}
-                    <tr>
-                        <td>{{ (offset or 0) + loop.index }}</td>
-                        <td class="fw-bold">{{ registro[1] }}</td>
-                        <td>
-                            {% if registro[11] %}
-                                <span class="badge bg-info text-dark">{{ registro[11] }}</span>
-                            {% else %}
-                                <span class="text-muted">Sin fecha</span>
-                            {% endif %}
-                        </td>
-                        <td>{{ registro[2] }}</td>
-                        <td>{{ registro[4] }}</td>
-                        <td>{{ registro[15] or '' }}</td>
-                        <td>{{ registro[5] }}</td>
-                        <td>
-                            {% set mov_raw = registro[16] if registro|length > 16 else '' %}
-                            {% set mov = (mov_raw or '')|lower|trim %}
-                            {% if mov == 'compra' %}
-                                <span class="badge bg-success">{{ mov_raw }}</span>
-                            {% elif mov == 'cosecha' %}
-                                <span class="badge bg-warning text-dark">{{ mov_raw }}</span>
-                            {% elif mov == 'traslado' %}
-                                <span class="badge bg-primary">{{ mov_raw }}</span>
-                            {% else %}
-                                <span class="text-muted small">{{ mov_raw or '-' }}</span>
-                            {% endif %}
-                        </td>
-                        <td class="fw-bold text-success">{{ registro[8] }}</td>
-                        <td class="text-center">
-                            {% if registro[9] %}
-                            <a href="/uploads/{{ registro[9] }}" target="_blank">
-                                <img src="/uploads/{{ registro[9] }}" width="60" class="img-thumbnail">
-                            </a>
-                            {% else %}
-                            <span class="text-muted small">Sin imagen</span>
-                            {% endif %}
-                        </td>
-                        <td><small>{{ registro[10] }}</small></td>
-                        <td>
-                            <span class="badge bg-secondary">{{ registro[12] or 'Anterior' }}</span>
-                        </td>
-                        <td>
-                            {% if registro[13] %}
-                                <span class="badge bg-warning text-dark">{{ registro[13] }}</span>
-                                <br><small class="text-muted">{{ registro[14] }}</small>
-                            {% else %}
-                                <span class="text-muted small">Sin cambios</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% set mov_pago = (registro[16] or '')|lower|trim if registro|length > 16 else '' %}
-                            {% if mov_pago == 'compra' %}
-                                {% set pago = registro[17] if registro|length > 17 and registro[17] else 'No pagado' %}
-                                {% if pago == 'Pagado' %}
-                                    <span class="badge bg-success">Pagado</span>
-                                {% else %}
-                                    <span class="badge bg-danger">No pagado</span>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>No. Ticket</th>
+                            <th>Fecha Ticket</th>
+                            <th>Productor</th>
+                            <th>Finca</th>
+                            <th>Finca del Ticket</th>
+                            <th>Tipo Café</th>
+                            <th>Movimiento</th>
+                            <th>Quintales</th>
+                            <th>Imagen</th>
+                            <th>Fecha Ingreso</th>
+                            <th>Ingresado por</th>
+                            <th>Última Modificación</th>
+                            <th>Estado Pago</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fila in datos %}
+                        {% set id_reg = fila[0] %}
+                        {% set num_ticket = fila[1] %}
+                        {% set prod = fila[2] %}
+                        {% set finca_reg = fila[4] %}
+                        {% set tipo_cafe_reg = fila[5] %}
+                        {% set qq_bascula = fila[8] %}
+                        {% set img_reg = fila[9] %}
+                        {% set f_ingreso = fila[10] %}
+                        {% set f_ticket = fila[11] %}
+                        {% set creado_por_reg = fila[12] %}
+                        {% set mod_por_reg = fila[13] %}
+                        {% set f_mod_reg = fila[14] %}
+                        {% set finca_tkt_reg = fila[15] %}
+                        {% set mov_reg = fila[16] %}
+                        {% set estado_pago_reg = fila[17] %}
+                        <tr>
+                            <td>{{ offset + loop.index }}</td>
+                            <td class="fw-bold">{{ num_ticket or '' }}</td>
+                            <td>
+                                {% if f_ticket %}
+                                <span class="badge bg-info text-dark">{{ f_ticket }}</span>
                                 {% endif %}
-                            {% else %}
+                            </td>
+                            <td>{{ prod or '' }}</td>
+                            <td>{{ finca_reg or '' }}</td>
+                            <td>{{ finca_tkt_reg or '' }}</td>
+                            <td>{{ tipo_cafe_reg or '' }}</td>
+                            <td>
+                                {% set mov_lower = (mov_reg or '')|lower|trim %}
+                                {% if mov_lower == 'compra' %}
+                                <span class="badge bg-success">{{ mov_reg }}</span>
+                                {% elif mov_lower == 'cosecha' %}
+                                <span class="badge bg-warning text-dark">{{ mov_reg }}</span>
+                                {% elif mov_lower == 'traslado' %}
+                                <span class="badge bg-primary">{{ mov_reg }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ mov_reg or '-' }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-bold text-success">{{ "%.2f"|format(qq_bascula or 0) }}</td>
+                            <td>
+                                {% if img_reg %}
+                                <a href="{{ url_for('uploads', filename=img_reg) }}" target="_blank">
+                                    <img src="{{ url_for('uploads', filename=img_reg) }}" alt="Ticket" width="45" height="32" class="rounded border">
+                                </a>
+                                {% else %}
                                 <span class="text-muted small">-</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <a href="/editar/{{ registro[0] }}" class="btn btn-warning btn-sm">✏️</a>
-                            {% if session.get('rol') in ['admin', 'admi', 'administrador'] %}
-                                <a href="/eliminar/{{ registro[0] }}" class="btn btn-danger btn-sm" onclick="return confirm('¿Seguro que deseas eliminar este registro?')">🗑️</a>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                                {% endif %}
+                            </td>
+                            <td class="small">{{ f_ingreso or '' }}</td>
+                            <td>
+                                {% if creado_por_reg %}
+                                <span class="badge bg-secondary">{{ creado_por_reg }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">
+                                {% if f_mod_reg or mod_por_reg %}
+                                {{ f_mod_reg or '' }} {% if mod_por_reg %}({{ mod_por_reg }}){% endif %}
+                                {% else %}
+                                <span class="text-muted">Sin cambios</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if (estado_pago_reg or '')|lower == 'pagado' %}
+                                <span class="badge bg-success">Pagado</span>
+                                {% else %}
+                                <span class="badge bg-danger">No pagado</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{{ url_for('editar', id=id_reg) }}" class="btn btn-warning btn-sm" title="Editar">✏️</a>
+                                    {% if session.get('rol') in ('admin', 'admi', 'administrador') %}
+                                    <a href="{{ url_for('eliminar', id=id_reg) }}" class="btn btn-danger btn-sm" title="Eliminar" onclick="return confirm('¿Seguro que deseas eliminar este registro?');">🗑️</a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="15" class="text-center py-4 text-muted">
+                                No se encontraron registros con los filtros seleccionados.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
-    <!-- Paginación (20 por página) -->
-    {% if total_paginas is defined and total_paginas > 1 %}
+    <!-- Paginación -->
+    {% if total_paginas > 1 %}
     <nav aria-label="Paginación de registros" class="mb-5">
         <ul class="pagination justify-content-center flex-wrap">
             <li class="page-item {% if pagina <= 1 %}disabled{% endif %}">
-                <a class="page-link" href="{{ url_for('registros', pagina=pagina-1, ticket=ticket, productor=productor, finca=finca, fecha=fecha) }}">« Anterior</a>
+                <a class="page-link" href="{{ url_for('registros', pagina=pagina-1, ticket=ticket, productor=productor, finca=finca, fecha_desde=fecha_desde, fecha_hasta=fecha_hasta) }}">Anterior</a>
             </li>
 
             {% for p in range(1, total_paginas + 1) %}
-                {% if p == 1 or p == total_paginas or (p >= pagina - 3 and p <= pagina + 3) %}
-                    <li class="page-item {% if p == pagina %}active{% endif %}">
-                        <a class="page-link" href="{{ url_for('registros', pagina=p, ticket=ticket, productor=productor, finca=finca, fecha=fecha) }}">{{ p }}</a>
-                    </li>
-                {% elif p == pagina - 4 or p == pagina + 4 %}
-                    <li class="page-item disabled"><span class="page-link">...</span></li>
-                {% endif %}
+            <li class="page-item {% if p == pagina %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('registros', pagina=p, ticket=ticket, productor=productor, finca=finca, fecha_desde=fecha_desde, fecha_hasta=fecha_hasta) }}">{{ p }}</a>
+            </li>
             {% endfor %}
 
             <li class="page-item {% if pagina >= total_paginas %}disabled{% endif %}">
-                <a class="page-link" href="{{ url_for('registros', pagina=pagina+1, ticket=ticket, productor=productor, finca=finca, fecha=fecha) }}">Siguiente »</a>
+                <a class="page-link" href="{{ url_for('registros', pagina=pagina+1, ticket=ticket, productor=productor, finca=finca, fecha_desde=fecha_desde, fecha_hasta=fecha_hasta) }}">Siguiente</a>
             </li>
         </ul>
     </nav>
@@ -232,5 +261,6 @@
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
