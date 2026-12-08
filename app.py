@@ -442,7 +442,8 @@ def registros():
     ticket = request.args.get("ticket", "").strip()
     productor = request.args.get("productor", "").strip()
     finca = request.args.get("finca", "").strip()
-    fecha = request.args.get("fecha", "").strip()
+    fecha_desde = request.args.get("fecha_desde", "").strip()
+    fecha_hasta = request.args.get("fecha_hasta", "").strip()
 
     try:
         pagina = max(1, int(request.args.get("pagina", 1)))
@@ -470,9 +471,13 @@ def registros():
         where_sql += " AND (finca ILIKE %s OR finca_ticket ILIKE %s)"
         parametros.extend([f"%{finca}%", f"%{finca}%"])
 
-    if fecha:
-        where_sql += " AND (fecha_ticket = %s OR fecha_registro ILIKE %s)"
-        parametros.extend([fecha, f"%{fecha}%"])
+    if fecha_desde:
+        where_sql += " AND fecha_ticket >= %s"
+        parametros.append(fecha_desde)
+
+    if fecha_hasta:
+        where_sql += " AND fecha_ticket <= %s"
+        parametros.append(fecha_hasta)
 
     cursor.execute(
         f"""
@@ -548,7 +553,8 @@ def registros():
         ticket=ticket,
         productor=productor,
         finca=finca,
-        fecha=fecha
+        fecha_desde=fecha_desde,
+        fecha_hasta=fecha_hasta
     )
 
 
