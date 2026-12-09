@@ -49,12 +49,12 @@
 
                 <div class="row">
                     <div class="col-md-4 mb-3">
-                        <label class="form-label fw-bold">No. de Ticket *</label>
+                        <label class="form-label fw-bold">No. de Ticket</label>
                         <input type="text" class="form-control" name="numero" value="{{ registro[1] or '' }}" required>
                     </div>
 
                     <div class="col-md-4 mb-3">
-                        <label class="form-label fw-bold">Fecha del Ticket *</label>
+                        <label class="form-label fw-bold">Fecha del Ticket</label>
                         <input type="date" class="form-control" name="fecha_ticket" value="{{ registro[11] or '' }}" required>
                     </div>
 
@@ -64,17 +64,17 @@
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label class="form-label fw-bold">Productor *</label>
+                        <label class="form-label fw-bold">Productor</label>
                         <input type="text" class="form-control" name="productor" value="{{ registro[2] or '' }}" required>
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label class="form-label fw-bold">Finca *</label>
+                        <label class="form-label fw-bold">Finca</label>
                         <input type="text" class="form-control" name="finca" list="lista_fincas" value="{{ registro[4] or '' }}" required>
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label class="form-label fw-bold">Finca del Ticket *</label>
+                        <label class="form-label fw-bold">Finca del Ticket</label>
                         <input type="text" class="form-control" name="finca_ticket" list="lista_fincas" value="{{ registro[15] or '' }}" required>
                         <datalist id="lista_fincas">
                             {% for f in fincas_existentes %}
@@ -90,7 +90,7 @@
 
                     {% set mov_actual = (registro[16] or '')|trim %}
                     <div class="col-md-6 mb-3">
-                        <label class="form-label fw-bold">🔄 Tipo de Movimiento *</label>
+                        <label class="form-label fw-bold">🔄 Tipo de Movimiento</label>
                         <select name="tipo_movimiento" class="form-select" required>
                             <option value="">-- Seleccionar --</option>
                             <option value="Compra" {% if mov_actual|lower == 'compra' %}selected{% endif %}>Compra</option>
