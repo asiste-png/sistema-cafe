@@ -210,6 +210,8 @@
                                 {% endif %}
                             </td>
                             <td>
+                                {% set mov_pago_lower = (mov_reg or '')|lower|trim %}
+                                {% if mov_pago_lower not in ('cosecha', 'traslado') %}
                                 <form method="POST" action="{{ url_for('cambiar_pago', id=id_reg) }}" class="d-inline">
                                     <input type="hidden" name="ticket" value="{{ ticket or '' }}">
                                     <input type="hidden" name="productor" value="{{ productor or '' }}">
@@ -223,6 +225,9 @@
                                     <button type="submit" class="btn btn-danger btn-sm fw-bold" title="Clic para cambiar a Pagado">No pagado</button>
                                     {% endif %}
                                 </form>
+                                {% else %}
+                                <span class="text-muted small">-</span>
+                                {% endif %}
                             </td>
                             <td>
                                 <div class="d-flex gap-1">

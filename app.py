@@ -465,10 +465,10 @@ def cambiar_pago(id):
     conexion = get_db_connection()
     cursor = conexion.cursor()
 
-    cursor.execute("SELECT estado_pago FROM registros WHERE id=%s", (id,))
+    cursor.execute("SELECT estado_pago, tipo_movimiento FROM registros WHERE id=%s", (id,))
     fila = cursor.fetchone()
 
-    if fila:
+    if fila and (fila[1] or "").strip().lower() not in ("cosecha", "traslado"):
         estado_actual = (fila[0] or "No pagado").strip().lower()
         nuevo_estado = "No pagado" if estado_actual == "pagado" else "Pagado"
         usuario_actual = session.get("usuario", "Desconocido")
