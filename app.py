@@ -349,12 +349,33 @@ def editar(id):
     conexion = get_db_connection()
     cursor = conexion.cursor()
 
+    cursor.execute("""
+        SELECT id, numero, productor, numero_comercial, finca, tipo_cafe,
+               pesado_inicial, pesado_final, quintales_bascula, imagen,
+               fecha_registro, fecha_ticket, creado_por, modificado_por,
+               fecha_modificacion, finca_ticket, tipo_movimiento, estado_pago
+        FROM registros WHERE id=%s
+    """, (id,))
+    registro_actual = cursor.fetchone()
+
+    if not registro_actual:
+        cursor.close()
+        conexion.close()
+        return redirect(url_for("registros", **filtros_url))
+
     if request.method == "POST":
         usuario_actual = session.get("usuario", "Desconocido")
         fecha_mod = datetime.now().strftime("%d/%m/%Y %H:%M")
-        finca_ticket = request.form.get("finca_ticket", "")
-        tipo_movimiento = request.form.get("tipo_movimiento", "")
-        estado_pago = request.form.get("estado_pago", "No pagado")
+
+        numero_edit = (request.form.get("numero") or "").strip() or (registro_actual[1] or "")
+        productor_edit = (request.form.get("productor") or "").strip() or (registro_actual[2] or "")
+        numero_comercial_edit = (request.form.get("numero_comercial") or "").strip()
+        finca_edit = (request.form.get("finca") or "").strip() or (registro_actual[4] or "")
+        tipo_cafe_edit = (request.form.get("tipo_cafe") or "").strip()
+        finca_ticket_edit = (request.form.get("finca_ticket") or "").strip()
+        tipo_movimiento_edit = (request.form.get("tipo_movimiento") or "").strip() or (registro_actual[16] or "")
+        estado_pago_edit = (request.form.get("estado_pago") or registro_actual[17] or "No pagado").strip()
+        fecha_ticket_edit = (request.form.get("fecha_ticket") or "").strip() or (registro_actual[11] or "")
 
         raw_inicial_edit = (request.form.get("pesado_inicial") or "").strip()
         raw_final_edit = (request.form.get("pesado_final") or "").strip()
@@ -385,18 +406,18 @@ def editar(id):
             fecha_modificacion=%s
         WHERE id=%s
         """, (
-            request.form["numero"],
-            request.form["productor"],
-            request.form["numero_comercial"],
-            request.form["finca"],
-            finca_ticket,
-            request.form["tipo_cafe"],
-            tipo_movimiento,
-            estado_pago,
+            numero_edit,
+            productor_edit,
+            numero_comercial_edit,
+            finca_edit,
+            finca_ticket_edit,
+            tipo_cafe_edit,
+            tipo_movimiento_edit,
+            estado_pago_edit,
             pesado_inicial_edit,
             pesado_final_edit,
             quintales_edit,
-            request.form.get("fecha_ticket", ""),
+            fecha_ticket_edit,
             usuario_actual,
             fecha_mod,
             id
@@ -408,15 +429,6 @@ def editar(id):
 
         return redirect(url_for("registros", **filtros_url))
 
-    cursor.execute("""
-        SELECT id, numero, productor, numero_comercial, finca, tipo_cafe,
-               pesado_inicial, pesado_final, quintales_bascula, imagen,
-               fecha_registro, fecha_ticket, creado_por, modificado_por,
-               fecha_modificacion, finca_ticket, tipo_movimiento, estado_pago
-        FROM registros WHERE id=%s
-    """, (id,))
-    registro = cursor.fetchone()
-
     cursor.execute("SELECT DISTINCT finca FROM registros WHERE finca IS NOT NULL AND finca != '' ORDER BY finca")
     fincas_existentes = [fila[0] for fila in cursor.fetchall()]
 
@@ -425,7 +437,7 @@ def editar(id):
 
     return render_template(
         "editar.html",
-        registro=registro,
+        registro=registro_actual,
         fincas_existentes=fincas_existentes,
         ticket=ticket_filtro,
         productor=productor_filtro,
