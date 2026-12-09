@@ -325,6 +325,27 @@ def editar(id):
     if "usuario" not in session:
         return redirect("/login")
 
+    ticket_filtro = (request.values.get("ticket") or "").strip()
+    productor_filtro = (request.values.get("productor") or "").strip()
+    finca_filtro = (request.values.get("finca") or "").strip()
+    fecha_desde_filtro = (request.values.get("fecha_desde") or "").strip()
+    fecha_hasta_filtro = (request.values.get("fecha_hasta") or "").strip()
+    pagina_filtro = (request.values.get("pagina") or "").strip()
+
+    filtros_url = {}
+    if ticket_filtro:
+        filtros_url["ticket"] = ticket_filtro
+    if productor_filtro:
+        filtros_url["productor"] = productor_filtro
+    if finca_filtro:
+        filtros_url["finca"] = finca_filtro
+    if fecha_desde_filtro:
+        filtros_url["fecha_desde"] = fecha_desde_filtro
+    if fecha_hasta_filtro:
+        filtros_url["fecha_hasta"] = fecha_hasta_filtro
+    if pagina_filtro:
+        filtros_url["pagina"] = pagina_filtro
+
     conexion = get_db_connection()
     cursor = conexion.cursor()
 
@@ -385,7 +406,7 @@ def editar(id):
         cursor.close()
         conexion.close()
 
-        return redirect(url_for("registros"))
+        return redirect(url_for("registros", **filtros_url))
 
     cursor.execute("""
         SELECT id, numero, productor, numero_comercial, finca, tipo_cafe,
@@ -405,8 +426,65 @@ def editar(id):
     return render_template(
         "editar.html",
         registro=registro,
-        fincas_existentes=fincas_existentes
+        fincas_existentes=fincas_existentes,
+        ticket=ticket_filtro,
+        productor=productor_filtro,
+        finca=finca_filtro,
+        fecha_desde=fecha_desde_filtro,
+        fecha_hasta=fecha_hasta_filtro,
+        pagina=pagina_filtro
     )
+
+
+@app.route("/cambiar_pago/<int:id>", methods=["POST"])
+def cambiar_pago(id):
+    if "usuario" not in session:
+        return redirect("/login")
+
+    ticket_filtro = (request.form.get("ticket") or "").strip()
+    productor_filtro = (request.form.get("productor") or "").strip()
+    finca_filtro = (request.form.get("finca") or "").strip()
+    fecha_desde_filtro = (request.form.get("fecha_desde") or "").strip()
+    fecha_hasta_filtro = (request.form.get("fecha_hasta") or "").strip()
+    pagina_filtro = (request.form.get("pagina") or "").strip()
+
+    filtros_url = {}
+    if ticket_filtro:
+        filtros_url["ticket"] = ticket_filtro
+    if productor_filtro:
+        filtros_url["productor"] = productor_filtro
+    if finca_filtro:
+        filtros_url["finca"] = finca_filtro
+    if fecha_desde_filtro:
+        filtros_url["fecha_desde"] = fecha_desde_filtro
+    if fecha_hasta_filtro:
+        filtros_url["fecha_hasta"] = fecha_hasta_filtro
+    if pagina_filtro:
+        filtros_url["pagina"] = pagina_filtro
+
+    conexion = get_db_connection()
+    cursor = conexion.cursor()
+
+    cursor.execute("SELECT estado_pago FROM registros WHERE id=%s", (id,))
+    fila = cursor.fetchone()
+
+    if fila:
+        estado_actual = (fila[0] or "No pagado").strip().lower()
+        nuevo_estado = "No pagado" if estado_actual == "pagado" else "Pagado"
+        usuario_actual = session.get("usuario", "Desconocido")
+        fecha_mod = datetime.now().strftime("%d/%m/%Y %H:%M")
+
+        cursor.execute("""
+            UPDATE registros
+            SET estado_pago=%s, modificado_por=%s, fecha_modificacion=%s
+            WHERE id=%s
+        """, (nuevo_estado, usuario_actual, fecha_mod, id))
+        conexion.commit()
+
+    cursor.close()
+    conexion.close()
+
+    return redirect(url_for("registros", **filtros_url))
 
 
 @app.route("/eliminar/<int:id>")

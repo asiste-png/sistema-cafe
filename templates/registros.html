@@ -210,15 +210,23 @@
                                 {% endif %}
                             </td>
                             <td>
-                                {% if (estado_pago_reg or '')|lower == 'pagado' %}
-                                <span class="badge bg-success">Pagado</span>
-                                {% else %}
-                                <span class="badge bg-danger">No pagado</span>
-                                {% endif %}
+                                <form method="POST" action="{{ url_for('cambiar_pago', id=id_reg) }}" class="d-inline">
+                                    <input type="hidden" name="ticket" value="{{ ticket or '' }}">
+                                    <input type="hidden" name="productor" value="{{ productor or '' }}">
+                                    <input type="hidden" name="finca" value="{{ finca or '' }}">
+                                    <input type="hidden" name="fecha_desde" value="{{ fecha_desde or '' }}">
+                                    <input type="hidden" name="fecha_hasta" value="{{ fecha_hasta or '' }}">
+                                    <input type="hidden" name="pagina" value="{{ pagina or '' }}">
+                                    {% if (estado_pago_reg or '')|lower == 'pagado' %}
+                                    <button type="submit" class="btn btn-success btn-sm fw-bold" title="Clic para cambiar a No pagado">Pagado</button>
+                                    {% else %}
+                                    <button type="submit" class="btn btn-danger btn-sm fw-bold" title="Clic para cambiar a Pagado">No pagado</button>
+                                    {% endif %}
+                                </form>
                             </td>
                             <td>
                                 <div class="d-flex gap-1">
-                                    <a href="{{ url_for('editar', id=id_reg) }}" class="btn btn-warning btn-sm" title="Editar">✏️</a>
+                                    <a href="{{ url_for('editar', id=id_reg, ticket=ticket, productor=productor, finca=finca, fecha_desde=fecha_desde, fecha_hasta=fecha_hasta, pagina=pagina) }}" class="btn btn-warning btn-sm" title="Editar">✏️</a>
                                     {% if session.get('rol') in ('admin', 'admi', 'administrador') %}
                                     <a href="{{ url_for('eliminar', id=id_reg) }}" class="btn btn-danger btn-sm" title="Eliminar" onclick="return confirm('¿Seguro que deseas eliminar este registro?');">🗑️</a>
                                     {% endif %}

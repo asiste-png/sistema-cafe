@@ -2,41 +2,60 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Registro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar Ticket #{{ registro[1] }} - Sistema de Gestión de Café</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
 
-<div class="container mt-4 mb-5">
-    <div class="card shadow">
-        <div class="card-header bg-warning d-flex justify-content-between align-items-center">
-            <h3 class="mb-0">✏️ Editar Ticket #{{ registro[1] }}</h3>
-            <span class="badge bg-dark">Editando como: {{ session.get('usuario') }}</span>
+<nav class="navbar navbar-dark bg-success shadow mb-4">
+    <div class="container-fluid px-4">
+        <div class="d-flex align-items-center">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo" width="45" height="45" class="rounded me-2">
+            <span class="navbar-brand mb-0 h1">Comercial El Mirador, S.A.</span>
+        </div>
+        <div class="d-flex align-items-center text-white">
+            <span class="badge bg-dark me-3">Editando como: {{ session.get('usuario') }}</span>
+            <a href="/logout" class="btn btn-danger btn-sm">🚪 Salir</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mb-5">
+
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+            <h4 class="mb-0 fw-bold">✏️ Editar Ticket #{{ registro[1] or '' }}</h4>
+            <a href="{{ url_for('registros', ticket=ticket, productor=productor, finca=finca, fecha_desde=fecha_desde, fecha_hasta=fecha_hasta, pagina=pagina) }}" class="btn btn-dark btn-sm">⬅️ Volver a Registros</a>
         </div>
 
         <div class="card-body p-4">
 
-            <!-- Información de auditoría -->
             <div class="alert alert-secondary py-2 mb-4">
-                <small>
-                    <strong>Ingresado por:</strong> {{ registro[12] or 'Registro anterior' }} ({{ registro[10] }})
-                    {% if registro[13] %}
-                    | <strong>Última modificación:</strong> {{ registro[13] }} ({{ registro[14] }})
-                    {% endif %}
-                </small>
+                <strong>Ingresado por:</strong> {{ registro[12] or 'Desconocido' }}
+                {% if registro[10] %}({{ registro[10] }}){% endif %}
+                {% if registro[14] or registro[13] %}
+                <span class="ms-3"><strong>Última modificación:</strong> {{ registro[14] or '' }} {% if registro[13] %}({{ registro[13] }}){% endif %}</span>
+                {% endif %}
             </div>
 
             <form method="POST">
+                <input type="hidden" name="ticket" value="{{ ticket or '' }}">
+                <input type="hidden" name="productor" value="{{ productor or '' }}">
+                <input type="hidden" name="finca" value="{{ finca or '' }}">
+                <input type="hidden" name="fecha_desde" value="{{ fecha_desde or '' }}">
+                <input type="hidden" name="fecha_hasta" value="{{ fecha_hasta or '' }}">
+                <input type="hidden" name="pagina" value="{{ pagina or '' }}">
+
                 <div class="row">
                     <div class="col-md-4 mb-3">
-                        <label class="form-label fw-bold">No. Ticket</label>
-                        <input type="text" class="form-control" name="numero" value="{{ registro[1] }}" required>
+                        <label class="form-label fw-bold">No. de Ticket *</label>
+                        <input type="text" class="form-control" name="numero" value="{{ registro[1] or '' }}" required>
                     </div>
 
                     <div class="col-md-4 mb-3">
-                        <label class="form-label fw-bold">Fecha del Ticket</label>
-                        <input type="date" class="form-control" name="fecha_ticket" value="{{ registro[11] or '' }}">
+                        <label class="form-label fw-bold">Fecha del Ticket *</label>
+                        <input type="date" class="form-control" name="fecha_ticket" value="{{ registro[11] or '' }}" required>
                     </div>
 
                     <div class="col-md-4 mb-3">
@@ -45,76 +64,107 @@
                     </div>
 
                     <div class="col-md-6 mb-3">
-                        <label class="form-label fw-bold">Productor</label>
-                        <input type="text" class="form-control" name="productor" value="{{ registro[2] }}" required>
+                        <label class="form-label fw-bold">Productor *</label>
+                        <input type="text" class="form-control" name="productor" value="{{ registro[2] or '' }}" required>
                     </div>
 
-                    <div class="col-md-4 mb-3">
-                    <label class="form-label fw-bold">Finca *</label>
-                    <input type="text" class="form-control" name="finca" list="lista_fincas" value="{{ registro['finca'] or '' }}" required>
-                </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Finca *</label>
+                        <input type="text" class="form-control" name="finca" list="lista_fincas" value="{{ registro[4] or '' }}" required>
+                    </div>
 
-                <div class="col-md-4 mb-3">
-                    <label class="form-label fw-bold">Finca del Ticket *</label>
-                    <input type="text" class="form-control" name="finca_ticket" list="lista_fincas" value="{{ registro['finca_ticket'] or '' }}" required>
-                    <datalist id="lista_fincas">
-                        {% for f in fincas_existentes %}
-                        <option value="{{ f }}">
-                        {% endfor %}
-                    </datalist>
-                </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Finca del Ticket *</label>
+                        <input type="text" class="form-control" name="finca_ticket" list="lista_fincas" value="{{ registro[15] or '' }}" required>
+                        <datalist id="lista_fincas">
+                            {% for f in fincas_existentes %}
+                            <option value="{{ f }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
 
                     <div class="col-md-6 mb-3">
                         <label class="form-label fw-bold">Tipo Café</label>
                         <input type="text" class="form-control" name="tipo_cafe" value="{{ registro[5] or '' }}">
                     </div>
 
-                <div class="row g-3 mt-1 mb-3">
-    <div class="col-md-6">
-        <label class="form-label fw-bold">🔄 Tipo de Movimiento</label>
-        {% set mov_actual = registro[16] if registro|length > 16 else '' %}
-        <select name="tipo_movimiento" class="form-select">
-            <option value="">-- Seleccionar --</option>
-            <option value="Compra" {% if mov_actual == 'Compra' %}selected{% endif %}>Compra</option>
-            <option value="Cosecha" {% if mov_actual == 'Cosecha' %}selected{% endif %}>Cosecha</option>
-            <option value="Traslado" {% if mov_actual == 'Traslado' %}selected{% endif %}>Traslado</option>
-        </select>
-    </div>
+                    {% set mov_actual = (registro[16] or '')|trim %}
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">🔄 Tipo de Movimiento *</label>
+                        <select name="tipo_movimiento" class="form-select" required>
+                            <option value="">-- Seleccionar --</option>
+                            <option value="Compra" {% if mov_actual|lower == 'compra' %}selected{% endif %}>Compra</option>
+                            <option value="Cosecha" {% if mov_actual|lower == 'cosecha' %}selected{% endif %}>Cosecha</option>
+                            <option value="Traslado" {% if mov_actual|lower == 'traslado' %}selected{% endif %}>Traslado</option>
+                            {% if mov_actual and mov_actual|lower not in ('compra', 'cosecha', 'traslado') %}
+                            <option value="{{ mov_actual }}" selected>{{ mov_actual }}</option>
+                            {% endif %}
+                        </select>
+                    </div>
 
-    <div class="col-md-6">
-        <label class="form-label fw-bold">💵 Estado de Pago</label>
-        {% set pago_actual = registro[17] if registro|length > 17 else 'No pagado' %}
-        <select name="estado_pago" class="form-select">
-            <option value="No pagado" {% if pago_actual != 'Pagado' %}selected{% endif %}>No pagado</option>
-            <option value="Pagado" {% if pago_actual == 'Pagado' %}selected{% endif %}>Pagado</option>
-        </select>
-    </div>
-</div>
+                    {% set pago_actual = (registro[17] or 'No pagado')|trim %}
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">💵 Estado de Pago</label>
+                        <select name="estado_pago" class="form-select">
+                            <option value="No pagado" {% if pago_actual|lower != 'pagado' %}selected{% endif %}>No pagado</option>
+                            <option value="Pagado" {% if pago_actual|lower == 'pagado' %}selected{% endif %}>Pagado</option>
+                        </select>
+                    </div>
 
                     <div class="col-md-6 mb-3">
                         <label class="form-label fw-bold">Quintales Báscula</label>
-                        <input type="number" step="0.01" class="form-control" name="quintales_bascula" value="{{ registro[8] or '' }}">
+                        <input type="number" step="any" class="form-control fw-bold text-success" name="quintales_bascula" id="quintales_bascula_edit" value="{{ registro[8] if registro[8] is not none else '' }}">
                     </div>
 
                     <div class="col-md-6 mb-3">
                         <label class="form-label fw-bold">Pesado Inicial</label>
-                        <input type="number" step="0.01" class="form-control" name="pesado_inicial" value="{{ registro[6] or '' }}">
+                        <input type="number" step="any" class="form-control" name="pesado_inicial" id="pesado_inicial_edit" value="{{ registro[6] if registro[6] is not none and registro[6] != 0 else '' }}">
                     </div>
 
                     <div class="col-md-6 mb-3">
                         <label class="form-label fw-bold">Pesado Final</label>
-                        <input type="number" step="0.01" class="form-control" name="pesado_final" value="{{ registro[7] or '' }}">
+                        <input type="number" step="any" class="form-control" name="pesado_final" id="pesado_final_edit" value="{{ registro[7] if registro[7] is not none and registro[7] != 0 else '' }}">
                     </div>
                 </div>
 
-                <div class="mt-3 d-flex gap-2">
+                <div class="d-flex gap-2 mt-3">
                     <button type="submit" class="btn btn-success btn-lg">💾 Guardar Cambios</button>
-                    <a href="/registros" class="btn btn-secondary btn-lg">↩️ Volver</a>
+                    <a href="{{ url_for('registros', ticket=ticket, productor=productor, finca=finca, fecha_desde=fecha_desde, fecha_hasta=fecha_hasta, pagina=pagina) }}" class="btn btn-secondary btn-lg">Cancelar</a>
                 </div>
             </form>
+
         </div>
     </div>
+
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function () {
+    const inicialEl = document.getElementById("pesado_inicial_edit");
+    const finalEl = document.getElementById("pesado_final_edit");
+    const quintalesEl = document.getElementById("quintales_bascula_edit");
+
+    if (inicialEl && finalEl && quintalesEl) {
+        function calcularQuintalesEdit() {
+            const rawInicial = inicialEl.value.trim();
+            const rawFinal = finalEl.value.trim();
+
+            if (rawInicial === "" || rawFinal === "") {
+                return;
+            }
+
+            const inicial = parseFloat(rawInicial) || 0;
+            const finalPeso = parseFloat(rawFinal) || 0;
+            const total = Math.abs(finalPeso - inicial) / 100;
+
+            quintalesEl.value = total.toFixed(2);
+        }
+
+        inicialEl.addEventListener("input", calcularQuintalesEdit);
+        finalEl.addEventListener("input", calcularQuintalesEdit);
+    }
+})();
+</script>
 </body>
 </html>
