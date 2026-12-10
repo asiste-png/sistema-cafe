@@ -121,6 +121,27 @@
         </div>
     </div>
 
+    <!-- Totales por Tipo de Café -->
+    <div class="row mb-4 g-3">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-danger h-100">
+                <div class="card-body">
+                    <div class="text-danger small fw-bold">🍒 Maduro</div>
+                    <h3 class="text-danger mt-1 mb-0">{{ "%.2f"|format(total_maduro or 0) }} qq</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-success h-100">
+                <div class="card-body">
+                    <div class="text-success small fw-bold">🌿 Verde</div>
+                    <h3 class="text-success mt-1 mb-0">{{ "%.2f"|format(total_verde or 0) }} qq</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Tabla de Registros -->
     <div class="card shadow-sm mb-4">
         <div class="card-body p-0">

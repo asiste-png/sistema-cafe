@@ -595,7 +595,9 @@ def registros():
         SELECT
             COALESCE(SUM(CASE WHEN LOWER(TRIM(COALESCE(tipo_movimiento, ''))) = 'compra' THEN quintales_bascula ELSE 0 END), 0),
             COALESCE(SUM(CASE WHEN LOWER(TRIM(COALESCE(tipo_movimiento, ''))) = 'cosecha' THEN quintales_bascula ELSE 0 END), 0),
-            COALESCE(SUM(CASE WHEN LOWER(TRIM(COALESCE(tipo_movimiento, ''))) = 'traslado' THEN quintales_bascula ELSE 0 END), 0)
+            COALESCE(SUM(CASE WHEN LOWER(TRIM(COALESCE(tipo_movimiento, ''))) = 'traslado' THEN quintales_bascula ELSE 0 END), 0),
+            COALESCE(SUM(CASE WHEN LOWER(TRIM(COALESCE(tipo_cafe, ''))) = 'maduro' THEN quintales_bascula ELSE 0 END), 0),
+            COALESCE(SUM(CASE WHEN LOWER(TRIM(COALESCE(tipo_cafe, ''))) = 'verde' THEN quintales_bascula ELSE 0 END), 0)
         FROM registros
         {where_sql}
         """,
@@ -605,6 +607,8 @@ def registros():
     total_compra = round(float(totales_mov[0] or 0), 2)
     total_cosecha = round(float(totales_mov[1] or 0), 2)
     total_traslado = round(float(totales_mov[2] or 0), 2)
+    total_maduro = round(float(totales_mov[3] or 0), 2)
+    total_verde = round(float(totales_mov[4] or 0), 2)
 
     if pagina > total_paginas:
         pagina = total_paginas
@@ -636,6 +640,8 @@ def registros():
         total_compra=total_compra,
         total_cosecha=total_cosecha,
         total_traslado=total_traslado,
+        total_maduro=total_maduro,
+        total_verde=total_verde,
         total_registros=total_registros,
         pagina=pagina,
         total_paginas=total_paginas,
